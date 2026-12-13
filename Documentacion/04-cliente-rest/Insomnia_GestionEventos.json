@@ -1,0 +1,275 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-13T19:00:00Z",
+  "__export_source": "insomnia.desktop.app",
+  "resources": [
+    {
+      "_id": "wrk_gestioneventos",
+      "_type": "workspace",
+      "name": "GestionEventos",
+      "description": "Autenticacion JWT y API de eventos. Registra e inicia sesion; copia accessToken en el entorno. Usa organizerToken solo con una cuenta ORGANIZADOR de pruebas creada por una via controlada."
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_gestioneventos",
+      "name": "Base Environment",
+      "data": {
+        "baseUrl": "http://localhost:8080",
+        "apiPrefix": "/api/v1",
+        "username": "demoUser25",
+        "email": "demo@example.test",
+        "password": "DemoPass-ChangeMe-25!",
+        "organizerUsername": "",
+        "organizerEmail": "",
+        "organizerPassword": "",
+        "accessToken": "",
+        "organizerToken": "",
+        "organizadorId": "1",
+        "eventoId": "1",
+        "participanteId": "1"
+      }
+    },
+    {
+      "_id": "req_auth_register",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Auth - Register PARTICIPANTE",
+      "method": "POST",
+      "url": "{{ baseUrl }}/auth/register",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\":\"{{ username }}\",\"email\":\"{{ email }}\",\"password\":\"{{ password }}\"}"
+      }
+    },
+    {
+      "_id": "req_auth_login",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Auth - Login (copiar accessToken al entorno)",
+      "method": "POST",
+      "url": "{{ baseUrl }}/auth/login",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\":\"{{ username }}\",\"password\":\"{{ password }}\"}"
+      }
+    },
+    {
+      "_id": "req_auth_login_organizer",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Auth - Login ORGANIZADOR (copiar accessToken)",
+      "method": "POST",
+      "url": "{{ baseUrl }}/auth/login",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"username\":\"{{ organizerUsername }}\",\"password\":\"{{ organizerPassword }}\"}"
+      }
+    },
+    {
+      "_id": "req_auth_me",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "GET Auth - Me",
+      "method": "GET",
+      "url": "{{ baseUrl }}/auth/me",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_auth_logout",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Auth - Logout (revoca el token)",
+      "method": "POST",
+      "url": "{{ baseUrl }}/auth/logout",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" }
+      ]
+    },
+    {
+      "_id": "req_eventos_list",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "GET Eventos (usuario autenticado)",
+      "method": "GET",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos?page=0&size=10&sort=id,asc",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_evento_get",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "GET Evento por id (ORGANIZADOR)",
+      "method": "GET",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/id/{{ eventoId }}",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_evento_create_forbidden",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Crear Evento (esperado 403 con PARTICIPANTE)",
+      "method": "POST",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nombre\":\"No autorizado {{ username }}\",\"descripcion\":\"Prueba de acceso denegado\",\"organizadorId\":{{ organizadorId }}}"
+      }
+    },
+    {
+      "_id": "req_evento_create",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Crear Evento (ORGANIZADOR)",
+      "method": "POST",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nombre\":\"Evento de demostracion\",\"descripcion\":\"Prueba de permisos ORGANIZADOR\",\"organizadorId\":{{ organizadorId }}}"
+      }
+    },
+    {
+      "_id": "req_evento_update",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "PUT Actualizar Evento (ORGANIZADOR)",
+      "method": "PUT",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/{{ eventoId }}",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nombre\":\"Evento actualizado\",\"descripcion\":\"Actualizacion autorizada\",\"organizadorId\":{{ organizadorId }}}"
+      }
+    },
+    {
+      "_id": "req_evento_add_participant",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "PUT Asociar participante a evento (ORGANIZADOR)",
+      "method": "PUT",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/agregar-participante/{{ eventoId }}/{{ participanteId }}",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_evento_delete",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "DELETE Evento (ORGANIZADOR)",
+      "method": "DELETE",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/{{ eventoId }}",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" }
+      ]
+    },
+    {
+      "_id": "req_organizadores_list",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "GET Organizadores",
+      "method": "GET",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/organizadores",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_organizador_create",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Crear Organizador (ORGANIZADOR)",
+      "method": "POST",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/organizadores",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nombre\":\"Organizador de prueba\"}"
+      }
+    },
+    {
+      "_id": "req_participantes_list",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "GET Participantes",
+      "method": "GET",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/participantes",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_participante_create",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "POST Crear Participante",
+      "method": "POST",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/participantes",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\"nombre\":\"Ana Prueba\",\"usuario\":\"anaPrueba25\",\"contrasenia\":\"DemoPass-ChangeMe-25!\",\"eventoId\":{{ eventoId }}}"
+      }
+    },
+    {
+      "_id": "req_cors_preflight",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "OPTIONS Preflight CORS",
+      "method": "OPTIONS",
+      "url": "{{ baseUrl }}/auth/login",
+      "headers": [
+        { "name": "Origin", "value": "http://localhost:4200" },
+        { "name": "Access-Control-Request-Method", "value": "POST" },
+        { "name": "Access-Control-Request-Headers", "value": "authorization,content-type" }
+      ]
+    }
+  ]
+}
