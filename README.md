@@ -110,6 +110,13 @@ devuelve `401`; con rol insuficiente se devuelve `403`:
 - El resto de rutas requiere un JWT válido. Un usuario autenticado sin rol
   suficiente recibe HTTP 403; sin token válido recibe HTTP 401.
 
+Los eventos se crean con estado `PROGRAMADO`. La operación
+`PATCH /api/v1/eventos/{id}/cancelar` cambia el estado a `CANCELADO` sin
+eliminar el registro; es idempotente y devuelve el evento actualizado. Un
+evento cancelado sigue siendo consultable, editable y admite asociación de
+participantes. `DELETE /api/v1/eventos/{id}` continúa siendo el borrado
+definitivo.
+
 El contrato versionado de la API está en
 `src/main/resources/static/api-docs/gestioneventos-v1.yaml`. El perfil `prod`
 no permite que Hibernate cree ni actualice el esquema; configura una base de
@@ -134,3 +141,6 @@ y usa el id devuelto para actualizarlo y borrarlo. Conserva las respuestas de
 El resumen de la comprobación HTTP automatizada está en
 `Documentacion/04-cliente-rest/Evidencias-autenticacion.md`; no sustituye las
 capturas de Insomnia si el docente las solicita expresamente.
+
+El informe breve de decisiones, endpoints y comprobaciones está en
+`INFORME-ENTREGA.md`.

@@ -74,6 +74,12 @@ public class EventoControlador {
         return ResponseEntity.ok(eventoActualizado);
     }
 
+    @PatchMapping("/{id}/cancelar")
+    public ResponseEntity<EventoResponseDTO> cancelarEvento(@PathVariable Long id) {
+        EventoResponseDTO eventoCancelado = eventoServicio.cancelarEvento(id);
+        return ResponseEntity.ok(eventoCancelado);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarEvento(@PathVariable Long id) {
        eventoServicio.eliminarEvento(id);

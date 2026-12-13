@@ -178,6 +178,30 @@
       }
     },
     {
+      "_id": "req_evento_cancel_forbidden",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "PATCH Cancelar Evento (esperado 403 con PARTICIPANTE)",
+      "method": "PATCH",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/{{ eventoId }}/cancelar",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ accessToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
+      "_id": "req_evento_cancel",
+      "parentId": "wrk_gestioneventos",
+      "_type": "request",
+      "name": "PATCH Cancelar Evento (ORGANIZADOR)",
+      "method": "PATCH",
+      "url": "{{ baseUrl }}{{ apiPrefix }}/eventos/{{ eventoId }}/cancelar",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ organizerToken }}" },
+        { "name": "Accept", "value": "application/json" }
+      ]
+    },
+    {
       "_id": "req_evento_add_participant",
       "parentId": "wrk_gestioneventos",
       "_type": "request",

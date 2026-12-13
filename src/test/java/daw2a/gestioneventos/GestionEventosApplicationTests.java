@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -109,6 +110,21 @@ class GestionEventosApplicationTests {
                         .content("{\"nombre\":\"No autorizado\"}"))
                 .andExpect(status().isForbidden());
 
+        String participantOnlyUsername = "read" + suffix;
+        String participantOnlyPassword = "TestPassword-25!";
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "%s",
+                                  "email": "%s@example.test",
+                                  "password": "%s"
+                                }
+                                """.formatted(participantOnlyUsername, participantOnlyUsername,
+                                participantOnlyPassword)))
+                .andExpect(status().isCreated());
+        String participantOnlyToken = login(participantOnlyUsername, participantOnlyPassword);
+
         Usuario usuario = usuarioRepo.findByUsernameIgnoreCase(username).orElseThrow();
         usuario.setRol(Rol.ORGANIZADOR);
         usuarioRepo.save(usuario);
@@ -140,11 +156,49 @@ class GestionEventosApplicationTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.nombre").value("Evento-" + suffix))
+                .andExpect(jsonPath("$.estado").value("PROGRAMADO"))
                 .andReturn();
         long eventoId = new ObjectMapper()
                 .readTree(eventoResult.getResponse().getContentAsString())
                 .get("id")
                 .asLong();
+
+        MvcResult participanteResult = mockMvc.perform(post("/api/v1/participantes")
+                        .header("Authorization", "Bearer " + participantOnlyToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nombre": "Participante de prueba",
+                                  "usuario": "p%s",
+                                  "contrasenia": "TestPassword-25!",
+                                  "eventoId": %d
+                                }
+                                """.formatted(suffix.substring(0, 10), eventoId)))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long participanteId = new ObjectMapper()
+                .readTree(participanteResult.getResponse().getContentAsString())
+                .get("id")
+                .asLong();
+
+        assertContractResponse("/api/v1/eventos/{id}/cancelar", "patch", 403);
+        mockMvc.perform(patch("/api/v1/eventos/" + eventoId + "/cancelar")
+                        .header("Authorization", "Bearer " + participantOnlyToken))
+                .andExpect(status().isForbidden());
+
+        assertContractResponse("/api/v1/eventos/{id}/cancelar", "patch", 200);
+        mockMvc.perform(patch("/api/v1/eventos/" + eventoId + "/cancelar")
+                        .header("Authorization", "Bearer " + organizerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
+        mockMvc.perform(patch("/api/v1/eventos/" + eventoId + "/cancelar")
+                        .header("Authorization", "Bearer " + organizerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
+        mockMvc.perform(get("/api/v1/eventos/id/" + eventoId)
+                        .header("Authorization", "Bearer " + participantOnlyToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
 
         assertContractResponse("/api/v1/eventos/{id}", "put", 200);
         mockMvc.perform(put("/api/v1/eventos/" + eventoId)
@@ -158,7 +212,13 @@ class GestionEventosApplicationTests {
                                 }
                                 """.formatted(suffix, organizadorId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre").value("Evento actualizado-" + suffix));
+                .andExpect(jsonPath("$.nombre").value("Evento actualizado-" + suffix))
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
+
+        mockMvc.perform(put("/api/v1/eventos/agregar-participante/" + eventoId + "/" + participanteId)
+                        .header("Authorization", "Bearer " + organizerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
 
         assertContractResponse("/api/v1/eventos/{id}", "delete", 204);
         mockMvc.perform(delete("/api/v1/eventos/" + eventoId)

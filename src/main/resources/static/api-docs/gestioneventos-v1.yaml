@@ -247,6 +247,32 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/v1/eventos/{id}/cancelar:
+    patch:
+      tags: [Eventos]
+      operationId: cancelarEvento
+      summary: Cancelar un evento sin eliminarlo (ORGANIZADOR)
+      description: >
+        Cambia el estado del evento a CANCELADO. El evento sigue siendo
+        consultable, editable y admite nuevas asociaciones de participantes;
+        repetir la operación devuelve el estado actual.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Evento conservado con estado CANCELADO
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evento'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/v1/eventos/agregar-participante/{idEvento}/{idParticipante}:
     put:
       tags: [Eventos]
@@ -497,6 +523,10 @@ components:
           type: integer
           format: int64
           nullable: true
+        estado:
+          type: string
+          enum: [PROGRAMADO, CANCELADO]
+          description: Estado de ciclo de vida del evento.
     PaginaEventos:
       type: object
       properties:

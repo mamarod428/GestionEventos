@@ -1,6 +1,7 @@
 package daw2a.gestioneventos.web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import daw2a.gestioneventos.dominio.EstadoEvento;
 import daw2a.gestioneventos.dto.EventoRequestDTO;
 import daw2a.gestioneventos.dto.EventoResponseDTO;
 import daw2a.gestioneventos.servicio.EventoServicio;
@@ -32,7 +33,7 @@ class EventoControladorTest {
 
     @Test
     void listShouldReturnEvents() throws Exception {
-        EventoResponseDTO dto = new EventoResponseDTO(1L, "Prueba", null, null, null);
+        EventoResponseDTO dto = new EventoResponseDTO(1L, "Prueba", null, null, null, EstadoEvento.PROGRAMADO);
         Page<EventoResponseDTO> page = new PageImpl<>(java.util.List.of(dto));
         when(eventoServicio.listarEventos(any(Pageable.class))).thenReturn(page);
 
@@ -49,7 +50,7 @@ class EventoControladorTest {
         in.setDescripcion("X");
         in.setOrganizadorId(99L);
 
-        EventoResponseDTO saved = new EventoResponseDTO(10L, "Nuevo", null, null, 99L);
+        EventoResponseDTO saved = new EventoResponseDTO(10L, "Nuevo", null, null, 99L, EstadoEvento.PROGRAMADO);
         when(eventoServicio.crearEvento(any(EventoRequestDTO.class))).thenReturn(saved);
 
         mockMvc.perform(post("/api/v1/eventos")
@@ -57,5 +58,16 @@ class EventoControladorTest {
                 .content(objectMapper.writeValueAsString(in)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(10));
+    }
+
+    @Test
+    void cancelShouldReturnTheUpdatedEvent() throws Exception {
+        EventoResponseDTO canceled = new EventoResponseDTO(
+                10L, "Evento cancelado", null, null, 99L, EstadoEvento.CANCELADO);
+        when(eventoServicio.cancelarEvento(10L)).thenReturn(canceled);
+
+        mockMvc.perform(patch("/api/v1/eventos/10/cancelar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADO"));
     }
 }

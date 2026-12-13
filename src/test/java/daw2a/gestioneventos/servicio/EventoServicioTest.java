@@ -1,6 +1,7 @@
 package daw2a.gestioneventos.servicio;
 
 import daw2a.gestioneventos.dominio.Evento;
+import daw2a.gestioneventos.dominio.EstadoEvento;
 import daw2a.gestioneventos.dominio.Organizador;
 import daw2a.gestioneventos.dominio.Participante;
 import daw2a.gestioneventos.dto.EventoRequestDTO;
@@ -195,6 +196,32 @@ class EventoServicioTest {
         verify(eventoRepo).findById(1L);
         verify(eventoRepo).delete(existente);
         verifyNoInteractions(organizadorRepo);
+    }
+
+    @Test
+    void cancelarEventoShouldSetStateAndBeIdempotent() {
+        Evento existente = Evento.builder().id(1L).nombre("Test").descripcion("Desc").build();
+        when(eventoRepo.findById(1L)).thenReturn(Optional.of(existente), Optional.of(existente));
+        when(eventoRepo.save(existente)).thenReturn(existente);
+
+        EventoResponseDTO primeraRespuesta = eventoServicio.cancelarEvento(1L);
+        EventoResponseDTO segundaRespuesta = eventoServicio.cancelarEvento(1L);
+
+        assertThat(primeraRespuesta.getEstado()).isEqualTo(EstadoEvento.CANCELADO);
+        assertThat(segundaRespuesta.getEstado()).isEqualTo(EstadoEvento.CANCELADO);
+        verify(eventoRepo, times(2)).findById(1L);
+        verify(eventoRepo, times(1)).save(existente);
+    }
+
+    @Test
+    void cancelarEventoShouldThrowWhenEventoDoesNotExist() {
+        when(eventoRepo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(EventoNoEncontradoException.class)
+                .isThrownBy(() -> eventoServicio.cancelarEvento(99L));
+
+        verify(eventoRepo).findById(99L);
+        verify(eventoRepo, never()).save(any(Evento.class));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package daw2a.gestioneventos.dto;
 
+import daw2a.gestioneventos.dominio.EstadoEvento;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -11,5 +12,6 @@ public class EventoResponseDTO {
     private final String fechaInicio;
     private final String fechaFin;
     private final Long organizadorId;
+    private final EstadoEvento estado;
 
 }

@@ -33,6 +33,11 @@ public class Evento {
     @Enumerated(EnumType.STRING)
     private TipoEvento tipo=TipoEvento.CONGRESO;
 
+    @Column(nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private EstadoEvento estado = EstadoEvento.PROGRAMADO;
+
     @Column(nullable = true)
     private LocalDateTime fechaInicio;
 

@@ -25,6 +25,7 @@ public class EventoMapper {
         evento.setNombre(dto.getNombre());
         evento.setFechaInicio(LocalDateTime.parse(dto.getFechaInicio()));
         evento.setFechaFin(LocalDateTime.parse(dto.getFechaFin()));
+        evento.setEstado(dto.getEstado());
 
         return evento;
     }
@@ -35,7 +36,8 @@ public class EventoMapper {
                 evento.getNombre(),
                 evento.getFechaInicio() == null ? null : evento.getFechaInicio().toString(),
                 evento.getFechaFin() == null ? null : evento.getFechaFin().toString(),
-                evento.getOrganizador() != null ? evento.getOrganizador().getId() : null
+                evento.getOrganizador() != null ? evento.getOrganizador().getId() : null,
+                evento.getEstado()
         );
     }
     // Mapper de entidad a DTO de solicitud, probablemente No se Usará nunca

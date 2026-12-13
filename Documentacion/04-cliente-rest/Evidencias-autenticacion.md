@@ -2,8 +2,8 @@
 
 Fecha de comprobación: 2026-12-13  
 Entorno: perfil `dev`, H2 en memoria, servidor local.  
-Cliente de esta ejecución: peticiones HTTP automatizadas; los tokens y las
-contraseñas temporales se han omitido.
+Cliente de esta ejecución: peticiones HTTP automatizadas y pruebas MockMvc;
+los tokens y las contraseñas temporales se han omitido.
 
 > Este documento registra respuestas verificadas por HTTP; no son capturas de
 > pantalla de Insomnia. La colección reproducible está en
@@ -33,6 +33,10 @@ variables `DEV_ORGANIZER_*`; su contraseña y token no se guardaron.
 | `POST /api/v1/organizadores` con Bearer ORGANIZADOR | `201 Created` (id temporal `9`). |
 | `POST /api/v1/eventos` con Bearer ORGANIZADOR | `201 Created` (id temporal `17`, organizador `9`). |
 | `PUT /api/v1/eventos/17` con Bearer ORGANIZADOR | `200 OK`. |
+| `PATCH /api/v1/eventos/{id}/cancelar` con PARTICIPANTE (MockMvc) | `403 Forbidden`. |
+| `PATCH /api/v1/eventos/{id}/cancelar` con ORGANIZADOR (MockMvc) | `200 OK`, estado `CANCELADO`; repetirlo devuelve `200 OK` con el mismo estado. |
+| `GET /api/v1/eventos/id/{id}` después de cancelar (MockMvc) | `200 OK`; el evento sigue consultable con estado `CANCELADO`. |
+| `PUT /api/v1/eventos/{id}` y asociación de participante después de cancelar (MockMvc) | `200 OK`; el estado sigue siendo `CANCELADO`. |
 | `DELETE /api/v1/eventos/17` con Bearer ORGANIZADOR | `204 No Content`. |
 | `POST /auth/logout` con el token ORGANIZADOR | `204 No Content`. |
 | `GET /auth/me` reutilizando el token revocado | `401 Unauthorized`. |
@@ -45,7 +49,9 @@ variables `DEV_ORGANIZER_*`; su contraseña y token no se guardaron.
 - Cabeceras de preflight permitidas observadas: `authorization, content-type`.
 - `.\gradlew.bat clean test`: `BUILD SUCCESSFUL`.
 - `GestionEventosApplicationTests` contrasta respuestas correctas y errores
-  con el contrato OpenAPI y prueba CORS, roles y revocación del token.
+  con el contrato OpenAPI y prueba CORS, roles, cancelación idempotente,
+  consulta, edición y asociación de participantes después de cancelar, y
+  revocación del token.
 
 Para repetir la comprobación de forma manual, sigue el flujo de
 [Insomnia](./Insomnia_GestionEventos.json) y las instrucciones del

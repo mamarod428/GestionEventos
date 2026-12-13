@@ -1,6 +1,7 @@
 package daw2a.gestioneventos.servicio;
 
 import daw2a.gestioneventos.dominio.Evento;
+import daw2a.gestioneventos.dominio.EstadoEvento;
 import daw2a.gestioneventos.dominio.Organizador;
 import daw2a.gestioneventos.dominio.Participante;
 import daw2a.gestioneventos.dto.EventoRequestDTO;
@@ -115,6 +116,16 @@ public class EventoServicio {
         Evento evento = eventoRepo.findById(id)
                 .orElseThrow(() -> new EventoNoEncontradoException(id));
         eventoRepo.delete(evento);
+    }
+
+    public EventoResponseDTO cancelarEvento(Long id) {
+        Evento evento = eventoRepo.findById(id)
+                .orElseThrow(() -> new EventoNoEncontradoException(id));
+        if (evento.getEstado() != EstadoEvento.CANCELADO) {
+            evento.setEstado(EstadoEvento.CANCELADO);
+            evento = eventoRepo.save(evento);
+        }
+        return EventoMapper.toDTO(evento);
     }
 
     public EventoResponseDTO agregarParticipante(Long idEvento, Long idParticipante) {
